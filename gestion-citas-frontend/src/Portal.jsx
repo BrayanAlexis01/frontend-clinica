@@ -120,11 +120,39 @@ function Accounts(){
  async function change(id,value){setBusy(true);setError(null);try{await action(query('usuarios/'+id+'/estado',{estado:value}),'PATCH');setVersion(v=>v+1);}catch(e){setError(e);}finally{setBusy(false);}}
  return <Panel title="Cuentas de usuario"><div className="form-grid"><Input label="Correo o DNI" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/><Input label="Rol" options={opts(Object.keys(roles))} value={role} onChange={e=>{setRole(e.target.value);setPage(0);}}/><Input label="Estado" options={opts(['ACTIVO','INACTIVO','BLOQUEADO'])} value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}/></div><ErrorBox error={error}/><Load state={state}><Table headers={['Correo','DNI','Rol','Estado']} rows={list(state.data).map(u=>[u.email,u.dni,roles[u.rol],<select aria-label={'Estado de '+u.email} disabled={busy} value={u.estado} onChange={e=>change(u.id,e.target.value)}>{['ACTIVO','INACTIVO','BLOQUEADO'].map(s=><option key={s}>{s}</option>)}</select>])}/><PageNav data={state.data} page={page} setPage={setPage}/></Load></Panel>;
 }
+function notificationText(value){
+ const input=String(value??'');
+ if(!/<(?:!DOCTYPE|html|body|p|div|table|br|h[1-6])\b/i.test(input))return input.trim();
+ const template=document.createElement('template');
+ template.innerHTML=input;
+ const root=template.content;
+ root.querySelectorAll('script,style,head,title,meta,link,iframe,object,embed,svg,math,template,noscript').forEach(node=>node.remove());
+ root.querySelectorAll('br').forEach(node=>node.replaceWith(document.createTextNode('\n')));
+ root.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,tr,blockquote').forEach(node=>node.append(document.createTextNode('\n')));
+ return (root.textContent||'').split('\n').map(line=>line.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+}
 function Notifications({onRead,openAppointment,role,doctorId}){
- const [version,setVersion]=useState(0),[page,setPage]=useState(0),[error,setError]=useState(null),[detail,setDetail]=useState(null);
+ const [version,setVersion]=useState(0),[page,setPage]=useState(0),[error,setError]=useState(null),[detail,setDetail]=useState(null),[filter,setFilter]=useState('all'),[pending,setPending]=useState(null),[expanded,setExpanded]=useState({});
  const state=useData('notificaciones',{pagina:page,tamano:20},version);
- async function read(n){setError(null);try{if(!n.leida){await action('notificaciones/'+n.id+'/leida','PATCH');setVersion(v=>v+1);onRead();}if(n.referenciaTipo==='CITA'&&n.referenciaId){const path=role==='PACIENTE'?'citas/mis-citas':'citas';let p=0,found;do{const d=await get(path,{pagina:p,tamano:100,...(role==='MEDICO'?{medicoId:doctorId}:{})});found=list(d).find(a=>a.id===n.referenciaId&&(role!=='MEDICO'||String(a.medicoId)===String(doctorId)));p++;if(found||p>=(d.totalPaginas||1))break;}while(true);if(found)setDetail(found);else throw new Error('No se encontró la cita entre tus registros.');}}catch(e){setError(e);}}
- return <><Panel title="Notificaciones"><ErrorBox error={error}/><Load state={state}>{list(state.data).length?list(state.data).map(n=><article className={'notification '+(!n.leida?'unread':'')} key={n.id}><strong>{n.asunto}</strong><p>{n.mensaje}</p><small>{n.createdAt?new Date(n.createdAt).toLocaleString('es-PE',{timeZone:'America/Lima'}):''}</small><button className="plain-button" onClick={()=>read(n)}>{n.referenciaTipo==='CITA'?'Ver cita':n.leida?'Leída':'Marcar leída'}</button></article>):<p className="empty-state">No tienes notificaciones.</p>}<PageNav data={state.data} page={page} setPage={setPage}/></Load></Panel>{detail&&<AppointmentDetail item={detail} role={role} onClose={()=>setDetail(null)} onDone={()=>{setDetail(null);openAppointment();}}/>}</>;
+ const items=list(state.data),visible=items.filter(n=>filter==='all'||!n.leida);
+ async function read(n,open=false){
+  if(pending!==null)return;setPending(n.id);setError(null);
+  try{
+   if(!n.leida){await action('notificaciones/'+n.id+'/leida','PATCH');setVersion(v=>v+1);onRead();}
+   if(open&&n.referenciaTipo==='CITA'&&n.referenciaId){
+    const path=role==='PACIENTE'?'citas/mis-citas':'citas';let p=0,found;
+    do{const d=await get(path,{pagina:p,tamano:20,...(role==='MEDICO'?{medicoId:doctorId}:{})});found=list(d).find(a=>String(a.id)===String(n.referenciaId)&&(role!=='MEDICO'||String(a.medicoId)===String(doctorId)));p++;if(found||p>=(d.totalPaginas||1))break;}while(true);
+    if(found)setDetail(found);else throw new Error('No se encontró la cita entre tus registros.');
+   }
+  }catch(e){setError(e);}finally{setPending(null);}
+ }
+ return <><Panel title="Bandeja de avisos" extra={<button className="plain-button" disabled={pending!==null} onClick={()=>{setVersion(v=>v+1);onRead();}}><RefreshCw size={16}/> Actualizar</button>}>
+ <p className="notification-intro">Consulta las novedades de tu cuenta y los cambios en tus citas.</p>
+ <div className="appointment-filters" aria-label="Filtrar avisos de esta página">{[['all','Todos'],['unread','Sin leer']].map(([v,l])=><button key={v} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{l}</button>)}</div>
+ <ErrorBox error={error}/><Load state={state}>{visible.length?<div className="notification-list">{visible.map(n=>{
+  const content=notificationText(n.mensaje),long=content.length>300||content.split('\n').length>4,show=!!expanded[n.id],Icon=n.referenciaTipo==='CITA'?CalendarDays:n.canal==='EMAIL'?ClipboardList:Bell;
+  return <article className={'notice-item '+(!n.leida?'unread':'')} key={n.id}><div className="notice-symbol"><Icon size={22}/></div><div className="notice-body"><div className="notice-meta"><span>{n.canal==='EMAIL'?'Correo electrónico':n.canal==='IN_APP'?'Aviso del portal':'Notificación'}</span>{!n.leida&&<span className="notice-new">Sin leer</span>}<time dateTime={n.createdAt}>{n.createdAt?new Date(n.createdAt).toLocaleString('es-PE',{timeZone:'America/Lima'}):''}</time></div><h3>{n.asunto||'Notificación'}</h3><p className={'notice-text '+(long&&!show?'collapsed':'')}>{content||'No hay contenido adicional.'}</p>{long&&<button className="plain-button notice-expand" aria-expanded={show} onClick={()=>setExpanded(prev=>({...prev,[n.id]:!show}))}>{show?'Ver menos':'Leer mensaje completo'}</button>}<div className="notice-actions">{!n.leida&&<button className="plain-button" disabled={pending!==null} onClick={()=>read(n)}><CheckCircle2 size={16}/> {pending===n.id?'Procesando…':'Marcar como leída'}</button>}{n.referenciaTipo==='CITA'&&n.referenciaId&&<button className="plain-button" disabled={pending!==null} onClick={()=>read(n,true)}>Ver cita <ArrowRight size={16}/></button>}</div></div></article>;
+ })}</div>:<div className="portal-empty"><div className="empty-symbol"><Bell size={30}/></div><h3>{filter==='unread'?'No hay avisos sin leer en esta página':'No tienes notificaciones en esta página'}</h3><p>Los mensajes de tu cuenta y tus citas aparecerán aquí.</p></div>}<PageNav data={state.data} page={page} setPage={setPage}/></Load></Panel>{detail&&<AppointmentDetail item={detail} role={role} onClose={()=>setDetail(null)} onDone={()=>{setDetail(null);openAppointment();}}/>}</>;
 }
 function PatientHome({go,unread}){
  const profile=useData('pacientes/me');

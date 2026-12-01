@@ -385,3 +385,20 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 @media(max-width:1100px){.patient-dashboard-grid,.reservation-layout{grid-template-columns:1fr}.reservation-summary{position:static}.patient-appointment{grid-template-columns:120px minmax(0,1fr) auto}}
 @media(max-width:800px){.portal-shell{display:block}.portal-body{padding:21px 14px}.patient-welcome{grid-template-columns:1fr}.patient-welcome>div:first-child{padding:23px}.welcome-photo{min-height:135px}.welcome-photo:after{background:linear-gradient(180deg,#e5f2f3,transparent 45%)}.patient-appointment{grid-template-columns:1fr;gap:12px;padding:15px}.appointment-date{border-right:0;border-bottom:1px solid #e3ecef;padding-bottom:11px;grid-template-columns:auto 1fr auto;align-items:center}.patient-appointment>.plain-button{justify-content:flex-start}.portal-empty{padding:22px 8px}.portal-breadcrumb{font-size:12px}.reservation-summary{padding:17px}}
 @media(prefers-reduced-motion:reduce){.portal-loading svg{animation:none}}
+
+/* Bandeja de avisos */
+.notification-intro{color:#607883;font-size:14px;margin:0 0 19px}
+.notification-list{display:grid;gap:12px}
+.notice-item{display:grid;grid-template-columns:46px minmax(0,1fr);gap:15px;border:1px solid #dce7eb;border-radius:9px;background:#fff;padding:19px;align-items:start}
+.notice-item.unread{background:#f1f8f8;border-left:3px solid #087a83}
+.notice-symbol{display:grid;place-items:center;width:46px;height:46px;color:#087a83;background:#e2f1f2;border-radius:11px}
+.notice-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#607883;font-size:11px}
+.notice-meta time{margin-left:auto}
+.notice-new{font-weight:650;color:#075662;background:#d7efed;border-radius:4px;padding:2px 6px}
+.notice-body h3{font-size:16px;color:#204a58;margin:9px 0 7px}
+.notice-text{white-space:pre-line;overflow-wrap:anywhere;color:#42636e;font-size:14px;line-height:1.65;margin:0}
+.notice-text.collapsed{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.notice-expand{font-size:12px;margin-top:5px}
+.notice-actions{display:flex;gap:17px;flex-wrap:wrap;margin-top:7px}
+.notice-actions button{font-size:12px}
+@media(max-width:600px){.notice-item{grid-template-columns:34px minmax(0,1fr);padding:13px;gap:10px}.notice-symbol{width:34px;height:34px}.notice-symbol svg{width:18px}.notice-meta time{margin-left:0;flex-basis:100%}}
