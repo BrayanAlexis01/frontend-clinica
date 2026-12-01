@@ -21,22 +21,27 @@ function Home({enter}) {
  const [index,setIndex]=useState(0);
  const [paused,setPaused]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [hovered,setHovered]=useState(false),[focused,setFocused]=useState(false),[visible,setVisible]=useState(!document.hidden),[search,setSearch]=useState('');
- const rotating=!paused&&!hovered&&!focused&&visible;
+ const gesture=React.useRef(null),suppressClick=React.useRef(0);
+ const [touching,setTouching]=useState(false),[gestureVersion,setGestureVersion]=useState(0);
+ const rotating=!paused&&!hovered&&!focused&&!touching&&visible;
  const slide=slides[index];
  useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
- useEffect(()=>{if(!rotating)return;const timer=window.setTimeout(()=>setIndex(i=>(i+1)%slides.length),6000);return()=>window.clearTimeout(timer);},[rotating,index]);
+ useEffect(()=>{if(!rotating)return;const timer=window.setTimeout(()=>setIndex(i=>(i+1)%slides.length),6000);return()=>window.clearTimeout(timer);},[rotating,index,gestureVersion]);
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('section-arrived');observer.unobserve(entry.target);}});},{threshold:.12});
    document.querySelectorAll('.public-home .reveal-section').forEach(node=>observer.observe(node));
    return()=>observer.disconnect();
  },[]);
- function move(offset){setIndex(i=>(i+offset+slides.length)%slides.length);}
+ function move(offset){setIndex(i=>(i+offset+slides.length)%slides.length);setGestureVersion(v=>v+1);}
+ function touchStart(e){if(e.touches.length!==1||e.target.closest('.slide-controls'))return;const t=e.touches[0];gesture.current={x:t.clientX,y:t.clientY};setTouching(true);}
+ function touchEnd(e){const start=gesture.current,t=e.changedTouches[0];gesture.current=null;setTouching(false);if(!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.4){suppressClick.current=Date.now()+400;move(dx<0?1:-1);}}
+ function touchCancel(){gesture.current=null;setTouching(false);}
  return <main className="public-home">
-  <section className="clinic-hero" aria-roledescription="carrusel" aria-label="Servicios de citas" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}}}>
+  <section className={'clinic-hero hero-'+slide.theme} aria-roledescription="carrusel" aria-label="Servicios de citas" onTouchStart={touchStart} onTouchEnd={touchEnd} onTouchCancel={touchCancel} onClickCapture={e=>{if(Date.now()<suppressClick.current){e.preventDefault();e.stopPropagation();}}} onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(true);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(false);}} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}}}>
     <div className="hero-photo">{slides.map((s,i)=><img key={s.image} className={i===index?'is-current':''} src={photo(s.image)} alt={i===index?s.alt:''} aria-hidden={i!==index} referrerPolicy="no-referrer" fetchPriority={i===0?'high':'low'} width="1440" height="900"/>)}</div>
     <div className="clinic-width hero-content"><div className="hero-editorial" key={slide.theme}><span className="hero-service-label">{slide.kicker}</span><h1>{slide.title}</h1><p>{slide.description}</p><button className="clinic-primary" onClick={()=>enter(slide.destination)}>{slide.label}<ArrowRight size={20}/></button></div></div>
-    <div className="clinic-width slide-controls"><div className="slide-dots">{slides.map((s,i)=><button key={s.theme} className={i===index?'current':''} aria-label={'Mostrar '+s.label} aria-pressed={i===index} onClick={()=>setIndex(i)}><span/></button>)}</div><span aria-live={rotating?'off':'polite'}>0{index+1} / 03</span><button aria-label="Diapositiva anterior" onClick={()=>move(-1)}><ChevronLeft size={20}/></button><button aria-label="Diapositiva siguiente" onClick={()=>move(1)}><ChevronRight size={20}/></button><button aria-label={paused?'Reproducir carrusel':'Pausar carrusel'} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button></div>
+    <div className="clinic-width slide-controls"><div className="slide-dots">{slides.map((s,i)=><button key={s.theme} className={i===index?'current':''} aria-label={'Mostrar '+s.label} aria-pressed={i===index} onClick={()=>setIndex(i)}><span/></button>)}</div><span className="slide-counter" aria-live={rotating?'off':'polite'}>0{index+1} / 03</span><button className="slide-arrow" aria-label="Diapositiva anterior" onClick={()=>move(-1)}><ChevronLeft size={20}/></button><button className="slide-arrow" aria-label="Diapositiva siguiente" onClick={()=>move(1)}><ChevronRight size={20}/></button><button className="slide-playback" aria-label={paused?'Reproducir carrusel':'Pausar carrusel'} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button></div>
   </section>
   <section className="clinic-width access-strip" aria-label="Accesos principales">
    <button onClick={()=>enter('booking')}><CalendarDays size={29}/><span><strong>Reserva una cita</strong><small>Consulta los turnos disponibles</small></span><ArrowRight size={19}/></button>
