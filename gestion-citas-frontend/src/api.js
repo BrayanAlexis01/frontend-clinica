@@ -24,6 +24,7 @@ async function raw(path, {method='GET', body, token, signal} = {}) {
   } catch (e) { if(e.name==='AbortError') throw e; throw new ApiError(0); }
   const data = await response.json().catch(()=>null);
   if (!response.ok || data?.success === false) throw new ApiError(response.status,data);
+  if (data === null && response.status !== 204) throw new ApiError(502,{mensaje:'El servidor devolvió una respuesta no válida. Vuelve a intentar.'});
   return data && Object.prototype.hasOwnProperty.call(data,'data') ? data.data : data;
 }
 async function renew() {
@@ -35,7 +36,7 @@ async function renew() {
         const next = await raw('/api/auth/refresh',{method:'POST',body:{refreshToken:previous.refreshToken}});
         if(session!==previous || !next?.accessToken || !next?.refreshToken) throw new ApiError(401);
         saveSession(next); return next.accessToken;
-      } catch(e) { if(session===previous) saveSession(null); throw e; }
+      } catch(e) { if(session===previous&&[401,403].includes(e.status)) saveSession(null); throw e; }
       finally { renewal=undefined; }
     })();
   }

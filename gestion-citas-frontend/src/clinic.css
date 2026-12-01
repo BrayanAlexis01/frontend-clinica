@@ -472,3 +472,13 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
  .public-home .slide-controls>.slide-dots button{width:27px}
  .public-home .access-strip strong{font-size:11px}
 }
+
+.directory-intro{color:#607883;font-size:14px;margin-bottom:18px}
+.directory-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:10px 0;border-top:1px solid #e3ecef;color:#607883;font-size:13px}
+.directory-card{align-content:start;grid-template-columns:48px minmax(0,1fr)}
+.directory-card-info{grid-column:1/-1;border-top:1px solid #e4ecef;padding-top:11px;display:grid;gap:7px;font-size:12px;color:#42636e}
+.directory-card-info small{display:flex;align-items:center;gap:6px}
+.directory-card-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.directory-card-actions .clinic-primary{font-size:12px;padding:8px 10px}
+.profile-edit-row{display:flex;justify-content:flex-end;margin:12px 0}
+@media(max-width:600px){.directory-toolbar{flex-wrap:wrap}.directory-card-actions .clinic-primary{min-height:40px}}
