@@ -1,77 +1,77 @@
 export const API_BASE = (import.meta.env.VITE_API_URL || 'https://sistema-gestion-citas.onrender.com').replace(/\/$/, '');
-export const ROUTES = {
-  login: '/api/auth/login',
-  registro: '/api/auth/register',
-  especialidades: '/api/especialidades',
-  medicos: '/api/medicos',
-  medicosDisponibles: '/api/medicos/disponibles',
-  citas: '/api/citas',
-  misCitas: '/api/citas/mis-citas',
-  disponibilidad: '/api/citas/disponibilidad',
+const KEY = 'acapulco_session_v2';
+let session;
+try { session = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch { session = null; }
+let renewal;
+export const getSession = () => session;
+export function saveSession(value) {
+  session = value;
+  if (value) sessionStorage.setItem(KEY, JSON.stringify(value));
+  else sessionStorage.removeItem(KEY);
+  sessionStorage.removeItem('acapulco_access_token');
+  window.dispatchEvent(new Event('clinic-session'));
+}
+export class ApiError extends Error {
+  constructor(status, payload) {
+    super(payload?.mensaje || payload?.message || (status === 0 ? 'No se pudo conectar con el servidor. Intenta nuevamente.' : 'No se pudo completar la solicitud (' + status + ').'));
+    this.status = status; this.code = payload?.codigo; this.fields = payload?.errores || {};
+  }
+}
+async function raw(path, {method='GET', body, token, signal} = {}) {
+  let response;
+  try {
+    response = await fetch(API_BASE + path, {method, signal, cache:'no-store', headers:{Accept:'application/json', ...(body===undefined?{}:{'Content-Type':'application/json'}), ...(token?{Authorization:'Bearer '+token}:{})}, ...(body===undefined?{}:{body:JSON.stringify(body)})});
+  } catch (e) { if(e.name==='AbortError') throw e; throw new ApiError(0); }
+  const data = await response.json().catch(()=>null);
+  if (!response.ok || data?.success === false) throw new ApiError(response.status,data);
+  return data && Object.prototype.hasOwnProperty.call(data,'data') ? data.data : data;
+}
+async function renew() {
+  if (!renewal) {
+    const previous = session;
+    renewal = (async()=>{
+      try {
+        if (!previous?.refreshToken) throw new ApiError(401);
+        const next = await raw('/api/auth/refresh',{method:'POST',body:{refreshToken:previous.refreshToken}});
+        if(session!==previous || !next?.accessToken || !next?.refreshToken) throw new ApiError(401);
+        saveSession(next); return next.accessToken;
+      } catch(e) { if(session===previous) saveSession(null); throw e; }
+      finally { renewal=undefined; }
+    })();
+  }
+  return renewal;
+}
+export async function request(path, options={}) {
+  const {auth=true,...rest}=options;
+  const token=auth?session?.accessToken:undefined;
+  try { return await raw(path,{...rest,token}); }
+  catch(e) {
+    if (!auth || e.status!==401) throw e;
+    if(e.code==='TOKEN_EXPIRADO' && session) {
+      const next = session.accessToken!==token ? session.accessToken : await renew();
+      return raw(path,{...rest,token:next});
+    }
+    if(session?.accessToken===token && ['TOKEN_INVALIDO','TOKEN_REVOCADO','NO_AUTENTICADO'].includes(e.code)) saveSession(null);
+    throw e;
+  }
+}
+export async function signIn(body, register=false) {
+  const data=await request('/api/auth/'+(register?'register':'login'),{method:'POST',body,auth:false});
+  if(!data?.accessToken || !data?.refreshToken || !['ADMIN','MEDICO','PACIENTE'].includes(data.usuario?.rol)) throw new Error('Respuesta de sesión incompleta.');
+  saveSession(data); return data;
+}
+export async function signOut() {
+  try { if(renewal) await renewal; if(session?.refreshToken) await raw('/api/auth/logout',{method:'POST',body:{refreshToken:session.refreshToken},token:session.accessToken}); }
+  finally { saveSession(null); }
+}
+export const list = data => Array.isArray(data)?data:Array.isArray(data?.contenido)?data.contenido:[];
+export const query = (path,params={}) => {
+  const search = new URLSearchParams(Object.entries(params).filter(([,v])=>v!==''&&v!==undefined&&v!==null));
+  return path+(search.size?'?'+search:'');
 };
-const TOKEN_KEY = 'acapulco_access_token';
-export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
-export const setToken = t => t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY);
-export async function request(path, { method = 'GET', body, auth = true, ...options } = {}) {
-  const token = getToken();
-  const response = await fetch(API_BASE + path, {
-    method,
-    headers: {
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    ...options,
-  });
-  const raw = await response.text();
-  let data;
-  try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
-  if (!response.ok || data?.success === false) throw new Error(typeof data === 'string' ? data : data?.message || data?.error || `Error HTTP ${response.status}`);
-  return data && typeof data === 'object' && 'data' in data ? data.data : data;
-}
-export function asList(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.contenido)) return data.contenido;
-  if (Array.isArray(data?.content)) return data.content;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.items)) return data.items;
-  return [];
-}
-export function asAvailableTimes(data) {
-  const source = Array.isArray(data) ? data : [
-    data?.horariosDisponibles, data?.horasDisponibles, data?.slotsDisponibles,
-    data?.availableSlots, data?.disponibilidad, data?.content
-  ].find(Array.isArray);
-  if (!source) return [];
-  const times = source.filter(item => {
-    if (typeof item === 'string') return true;
-    if (!item || typeof item !== 'object') return false;
-    if (item.disponible === false || item.available === false || item.ocupado === true || item.reservado === true || item.activo === false) return false;
-    if (item.estado && !['DISPONIBLE', 'LIBRE', 'AVAILABLE'].includes(String(item.estado).toUpperCase())) return false;
-    return true;
-  }).map(item => {
-    const value = typeof item === 'string' ? item : item.hora ?? item.horaInicio ?? item.hora_inicio ?? item.inicio ?? item.fechaHora;
-    if (typeof value !== 'string') return '';
-    const match = value.match(/(?:^|T)(\d{2}):(\d{2})(?::\d{2})?/);
-    return match && Number(match[1]) < 24 && Number(match[2]) < 60 ? match[1] + ':' + match[2] : '';
-  }).filter(Boolean);
-  return [...new Set(times)].sort();
-}
-export const services = {
-  login: body => request(ROUTES.login, { method: 'POST', body, auth: false }),
-  registro: body => request(ROUTES.registro, { method: 'POST', body, auth: false }),
-  especialidades: () => request(ROUTES.especialidades),
-  medicos: () => request(ROUTES.medicos + '?pagina=0&tamano=100'),
-  medicosDisponibles: especialidadId => request(ROUTES.medicosDisponibles + '?especialidadId=' + encodeURIComponent(especialidadId)),
-  disponibilidad: (medicoId, fecha) => request(ROUTES.disponibilidad + '?medicoId=' + encodeURIComponent(medicoId) + '&fecha=' + encodeURIComponent(fecha) + '&soloLibres=true'),
-  citas: () => request(ROUTES.misCitas + '?pagina=0&tamano=100'),
-  crearCita: body => request(ROUTES.citas, { method: 'POST', body: {
-    medicoId: Number(body.medicoId),
-    fechaHora: body.fecha + 'T' + body.hora + ':00',
-    tipo: 'CONSULTA',
-    motivo: body.motivo || undefined
-  } }),
-  cancelar: (id, motivo) => request(ROUTES.citas + '/' + encodeURIComponent(id) + '/cancelar', { method: 'PATCH', body: { motivo } }),
-  reprogramar: (id, body) => request(ROUTES.citas + '/' + encodeURIComponent(id) + '/reprogramar', { method: 'PATCH', body: { nuevaFechaHora: body.fecha + 'T' + body.hora + ':00' } }),
+export const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export const nowLima = () => {
+  const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
+  return parts.replace(' ','T');
 };
+export const dateLabel = value => !value?'—':new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'short',year:'numeric',timeZone:'America/Lima'}).format(new Date(String(value).length===10?value+'T12:00:00-05:00':String(value).endsWith('Z')?value:value+'-05:00'));
