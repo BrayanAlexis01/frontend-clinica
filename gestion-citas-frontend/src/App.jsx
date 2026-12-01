@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {ArrowRight, CalendarDays, HeartPulse, Stethoscope, ClipboardList, Menu, X, ChevronLeft, ChevronRight, ShieldCheck, MapPin, Pause, Play, Search, ArrowUp, UserRound, Clock3} from 'lucide-react';
+import {ArrowRight, CalendarDays, HeartPulse, Stethoscope, ClipboardList, Menu, X, ChevronLeft, ChevronRight, ShieldCheck, MapPin, Pause, Play, Search, ArrowUp, UserRound, Clock3, Eye, EyeOff, ArrowLeft, CheckCircle2, LockKeyhole, Mail, LoaderCircle} from 'lucide-react';
 import {getSession,signIn,signOut,request,today,saveSession,API_BASE} from './api';
 import Portal from './Portal';
 import './clinic.css';
@@ -53,16 +53,65 @@ function Home({enter}) {
  </main>;
 }
 const initial={email:'',password:'',nombres:'',apellidoPaterno:'',apellidoMaterno:'',dni:'',fechaNacimiento:'',sexo:'',telefono:''};
-function Auth({onSuccess,back}) {
- const [register,setRegister]=useState(false),[form,setForm]=useState(initial),[error,setError]=useState(null),[busy,setBusy]=useState(false);
- const field=(name,label,props={})=><label className="clinic-field" key={name}>{label}<input {...props} value={form[name]} onChange={e=>setForm({...form,[name]:e.target.value})} aria-invalid={!!error?.fields?.[name]}/>{error?.fields?.[name]&&<small className="field-error">{error.fields[name].join(' · ')}</small>}</label>;
- async function submit(e){e.preventDefault();setBusy(true);setError(null);try{const data=await signIn(register?Object.fromEntries(Object.entries(form).filter(([,v])=>v!=='')):{email:form.email,password:form.password},register);onSuccess(data);}catch(e){setError(e);}finally{setBusy(false);}}
- return <main className="clinic-width auth-shell"><aside><HeartPulse size={37}/><p className="auth-kicker">PORTAL DEL PACIENTE</p><h1>Centro de Salud Acapulco</h1><p>Ingresa para consultar y gestionar tus citas médicas.</p><button className="plain-button" onClick={back}>Volver al inicio</button></aside><section><h2>{register?'Registro de paciente':'Iniciar sesión'}</h2><p>{register?'Completa tus datos personales.':'Ingresa con tu correo y contraseña.'}</p><form onSubmit={submit} className="clinic-form">
- {register&&<div className="form-grid">{field('nombres','Nombres',{required:true,maxLength:100})}{field('apellidoPaterno','Apellido paterno',{required:true,maxLength:60})}{field('apellidoMaterno','Apellido materno',{maxLength:60})}{field('dni','DNI',{required:true,pattern:'[0-9]{8}',maxLength:8,inputMode:'numeric'})}{field('fechaNacimiento','Fecha de nacimiento',{required:true,type:'date',max:today()})}<label className="clinic-field">Sexo<select required value={form.sexo} onChange={e=>setForm({...form,sexo:e.target.value})}><option value="">Seleccionar</option><option value="FEMENINO">Femenino</option><option value="MASCULINO">Masculino</option></select></label>{field('telefono','Teléfono (opcional)',{type:'tel',maxLength:20})}</div>}
- {field('email','Correo electrónico',{required:true,type:'email',maxLength:150,autoComplete:'email'})}{field('password','Contraseña',{required:true,type:'password',minLength:register?8:1,maxLength:72,autoComplete:register?'new-password':'current-password'})}
- {error&&<p role="alert" className="clinic-error">{error.code==='USUARIO_BLOQUEADO'?'Cuenta bloqueada. Contacta con administración.':error.message}</p>}
- <button className="clinic-primary" disabled={busy}>{busy?'Conectando con el servidor…':register?'Crear cuenta':'Ingresar'}<ArrowRight size={18}/></button>
- </form><button className="plain-button" onClick={()=>{setRegister(!register);setError(null);setForm(initial);}}>{register?'Ya tengo una cuenta':'Registrarme como paciente'}</button></section></main>;
+function Auth({onSuccess,back,destination}) {
+ const [register,setRegister]=useState(false),[form,setForm]=useState(initial),[error,setError]=useState(null),[busy,setBusy]=useState(false),[showPassword,setShowPassword]=useState(false);
+ const [switching,setSwitching]=useState(false);
+ const panelRef=React.useRef(null),timer=React.useRef(null);
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ useEffect(()=>()=>window.clearTimeout(timer.current),[]);
+ function changeMode(next){
+  if(next===register||busy||switching)return;
+  const change=()=>{setRegister(next);setError(null);setShowPassword(false);setForm(prev=>({...initial,email:prev.email}));setSwitching(false);};
+  if(reduced()){change();return;}
+  setSwitching(true);timer.current=window.setTimeout(change,155);
+ }
+ function update(name,value){setForm(prev=>({...prev,[name]:value}));setError(prev=>prev?.fields?.[name]?{message:prev.message,code:prev.code,fields:{...prev.fields,[name]:undefined}}:prev);}
+ const field=(name,label,props={})=><label className="clinic-field auth-field" key={name}><span>{label}{props.required&&register&&<span className="required-mark"> *</span>}</span><input {...props} value={form[name]} onChange={e=>update(name,e.target.value)} aria-invalid={!!error?.fields?.[name]}/>{error?.fields?.[name]&&<small className="field-error">{error.fields[name].join(' · ')}</small>}</label>;
+ async function submit(e){
+  e.preventDefault();if(busy||switching)return;setBusy(true);setError(null);
+  try{const data=await signIn(register?Object.fromEntries(Object.entries(form).filter(([,v])=>v!=='')):{email:form.email,password:form.password},register);onSuccess(data);}
+  catch(e){setError(e);}finally{setBusy(false);}
+ }
+ const context=destination==='booking'?'Reserva de citas':destination==='directory'?'Directorio médico':'Portal del paciente';
+ return <main className="auth-page"><div className="clinic-width auth-wrapper">
+  <button className="auth-back" onClick={back}><ArrowLeft size={17}/> Volver al inicio</button>
+  <div className={'auth-shell auth-v3 '+(register?'register-mode':'login-mode')}>
+   <aside className="auth-story">
+    <div className="auth-photo"><img src={photo(5214997,1200)} alt="" width="1200" height="900" fetchPriority="high" referrerPolicy="no-referrer"/></div>
+    <div className="auth-story-content">
+     <div className="auth-brand"><HeartPulse size={29}/><span>Salud Acapulco<small>Centro de salud · Callao</small></span></div>
+     <div className="auth-story-copy" key={register?'new':'return'}><p className="auth-kicker">ATENCIÓN EN LÍNEA</p><h1>{register?'Tu próxima cita empieza aquí':'Tu atención, en un solo lugar'}</h1><p>{register?'Crea tu cuenta para acceder al sistema de citas médicas.':'Consulta y organiza tus citas desde tu cuenta personal.'}</p>
+      <ul><li><CalendarDays size={19}/> Reserva según la disponibilidad real</li><li><Stethoscope size={19}/> Consulta el directorio médico</li><li><ClipboardList size={19}/> Gestiona tus reservas</li></ul>
+     </div><span className="auth-photo-credit">Fotografía referencial · Pexels</span>
+    </div>
+   </aside>
+   <section className="auth-form-panel" ref={panelRef}>
+    <div className="auth-context"><span><LockKeyhole size={15}/> Acceso al sistema</span><span>{context}</span></div>
+    <div className="auth-switch" role="group" aria-label="Tipo de acceso"><span className={'auth-switch-indicator '+(register?'right':'')}/><button type="button" aria-pressed={!register} disabled={busy||switching} onClick={()=>changeMode(false)}>Iniciar sesión</button><button type="button" aria-pressed={register} disabled={busy||switching} onClick={()=>changeMode(true)}>Registrarme</button></div>
+    <div className={'auth-mode-body '+(switching?'is-leaving':'')} key={register?'register':'login'}>
+     <div className="auth-intro"><h2>{register?'Crea tu cuenta':'Bienvenido al portal'}</h2><p>{register?'Completa tus datos para reservar tu primera cita.':'Ingresa con el correo y la contraseña de tu cuenta.'}</p></div>
+     <form onSubmit={submit} className="clinic-form auth-form">
+      {register&&<><div className="auth-form-caption"><span>01</span> Datos personales</div><div className="form-grid">
+      {field('nombres','Nombres',{required:true,maxLength:100,autoComplete:'given-name',placeholder:'Ej. María'})}
+      {field('apellidoPaterno','Apellido paterno',{required:true,maxLength:60,autoComplete:'family-name',placeholder:'Apellido paterno'})}
+      {field('apellidoMaterno','Apellido materno (opcional)',{maxLength:60,placeholder:'Apellido materno'})}
+      {field('dni','DNI',{required:true,pattern:'[0-9]{8}',maxLength:8,inputMode:'numeric',placeholder:'8 dígitos'})}
+      {field('fechaNacimiento','Fecha de nacimiento',{required:true,type:'date',max:today(),autoComplete:'bday'})}
+      <label className="clinic-field auth-field"><span>Sexo <span className="required-mark">*</span></span><select required value={form.sexo} onChange={e=>update('sexo',e.target.value)} aria-invalid={!!error?.fields?.sexo}><option value="">Seleccionar</option><option value="FEMENINO">Femenino</option><option value="MASCULINO">Masculino</option></select>{error?.fields?.sexo&&<small className="field-error">{error.fields.sexo.join(' · ')}</small>}</label>
+      {field('telefono','Teléfono (opcional)',{type:'tel',maxLength:20,autoComplete:'tel',placeholder:'Ej. 999 999 999'})}
+      </div><div className="auth-form-caption"><span>02</span> Datos de acceso</div></>}
+      <label className="clinic-field auth-field"><span>Correo electrónico{register&&<span className="required-mark"> *</span>}</span><div className="auth-input-icon"><Mail size={18}/><input required type="email" maxLength={150} autoComplete="email" placeholder="nombre@correo.com" value={form.email} onChange={e=>update('email',e.target.value)} aria-invalid={!!error?.fields?.email}/></div>{error?.fields?.email&&<small className="field-error">{error.fields.email.join(' · ')}</small>}</label>
+      <label className="clinic-field auth-field"><span>Contraseña{register&&<span className="required-mark"> *</span>}</span><div className="auth-input-icon"><LockKeyhole size={18}/><input required type={showPassword?'text':'password'} minLength={register?8:1} maxLength={72} autoComplete={register?'new-password':'current-password'} placeholder={register?'Mínimo 8 caracteres':'Ingresa tu contraseña'} value={form.password} onChange={e=>update('password',e.target.value)} aria-invalid={!!error?.fields?.password}/><button type="button" className="password-toggle" aria-label={showPassword?'Ocultar contraseña':'Mostrar contraseña'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>{error?.fields?.password&&<small className="field-error">{error.fields.password.join(' · ')}</small>}</label>
+      {register&&<p className="auth-hint">Los campos con * son obligatorios.</p>}
+      {error&&<p role="alert" className="clinic-error">{error.code==='USUARIO_BLOQUEADO'?'Cuenta bloqueada. Contacta con administración.':error.message}</p>}
+      <button className="clinic-primary auth-submit" disabled={busy||switching}>{busy?<><LoaderCircle className="auth-spinner" size={19}/> Conectando con el servidor…</>:<>{register?'Crear mi cuenta':'Ingresar al portal'}<ArrowRight size={18}/></>}</button>
+     </form>
+     <p className="auth-mode-link">{register?'¿Ya tienes una cuenta?':'¿Es tu primera visita?'} <button type="button" disabled={busy||switching} onClick={()=>changeMode(!register)}>{register?'Inicia sesión':'Crea tu cuenta'}</button></p>
+    </div>
+    <div className="auth-bottom"><ShieldCheck size={16}/><span>Sistema académico de gestión de citas · Usa datos de prueba.</span></div>
+   </section>
+  </div>
+ </div></main>;
 }
 export default function App(){
  const [session,setSession]=useState(getSession),[view,setView]=useState('home'),[destination,setDestination]=useState('appointments'),[mobile,setMobile]=useState(false),[checking,setChecking]=useState(!!getSession()),[status,setStatus]=useState('Comprobando servidor'),[logoutError,setLogoutError]=useState(''),[directorySearch,setDirectorySearch]=useState(''),[showTop,setShowTop]=useState(false);
@@ -74,5 +123,5 @@ export default function App(){
  async function exit(){try{await signOut();}catch(e){setLogoutError('Sesión local cerrada. No se pudo confirmar el cierre en el servidor.');}setView('home');}
  if(checking)return <main className="clinic-width loading-screen" role="status">Recuperando sesión…</main>;
  if(session)return <Portal key={session.usuario.id} user={session.usuario} initialPage={destination} initialSearch={directorySearch} logout={exit}/>;
- return <div className="clinic-app"><div className="clinic-top"><div className="clinic-width"><span><MapPin size={14}/> Callao, Perú</span><span>Centro de Salud Acapulco · Atención al paciente</span></div></div><header className="clinic-header"><div className="clinic-width"><button className="clinic-brand" onClick={()=>{setView('home');setMobile(false);window.scrollTo(0,0);}}><span className="brand-emblem"><HeartPulse size={28}/></span><span>Salud Acapulco<small>Centro de salud · Callao</small></span></button><button className="mobile-toggle" aria-label="Menú" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button><nav className={mobile?'is-open':''}><button onClick={()=>{setView('home');setMobile(false);window.scrollTo(0,0);}}>Inicio</button><button onClick={()=>enter('directory')}>Directorio médico</button><button onClick={()=>{setView('home');setMobile(false);setTimeout(()=>document.getElementById('preguntas')?.scrollIntoView({behavior:'smooth'}),50);}}>Preguntas frecuentes</button><button onClick={()=>enter('appointments')}>Mis citas</button><button className="clinic-primary" onClick={()=>enter('booking')}><CalendarDays size={18}/> Reserva tu cita</button><button className="header-signin" onClick={()=>enter('appointments')}><UserRound size={17}/> Ingresar</button></nav></div></header>{logoutError&&<p role="alert" className="clinic-error">{logoutError}</p>}{view==='home'?<Home enter={enter}/>:<Auth back={()=>setView('home')} onSuccess={()=>setView('home')}/>}<footer className="clinic-footer"><div className="clinic-width footer-columns"><div><strong className="footer-logo"><HeartPulse size={27}/> Salud Acapulco</strong><p>Centro de Salud Acapulco<br/>Callao, Perú</p></div><div><strong>Servicios en línea</strong><button onClick={()=>enter('booking')}>Reserva de citas</button><button onClick={()=>enter('directory')}>Directorio médico</button><button onClick={()=>enter('appointments')}>Portal del paciente</button></div><div><strong>Información del sistema</strong><p>Proyecto académico de gestión de citas.</p><span><ShieldCheck size={16}/> {status}</span><a href="https://www.pexels.com/" target="_blank" rel="noreferrer">Fotografías referenciales: Pexels</a></div></div><div className="clinic-width footer-legal">© {new Date().getFullYear()} Salud Acapulco · Proyecto académico</div></footer>{showTop&&<button className="back-to-top" aria-label="Volver arriba" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}><ArrowUp size={21}/></button>}</div>;
+ return <div className="clinic-app"><div className="clinic-top"><div className="clinic-width"><span><MapPin size={14}/> Callao, Perú</span><span>Centro de Salud Acapulco · Atención al paciente</span></div></div><header className="clinic-header"><div className="clinic-width"><button className="clinic-brand" onClick={()=>{setView('home');setMobile(false);window.scrollTo(0,0);}}><span className="brand-emblem"><HeartPulse size={28}/></span><span>Salud Acapulco<small>Centro de salud · Callao</small></span></button><button className="mobile-toggle" aria-label="Menú" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button><nav className={mobile?'is-open':''}><button onClick={()=>{setView('home');setMobile(false);window.scrollTo(0,0);}}>Inicio</button><button onClick={()=>enter('directory')}>Directorio médico</button><button onClick={()=>{setView('home');setMobile(false);setTimeout(()=>document.getElementById('preguntas')?.scrollIntoView({behavior:'smooth'}),50);}}>Preguntas frecuentes</button><button onClick={()=>enter('appointments')}>Mis citas</button><button className="clinic-primary" onClick={()=>enter('booking')}><CalendarDays size={18}/> Reserva tu cita</button><button className="header-signin" onClick={()=>enter('appointments')}><UserRound size={17}/> Ingresar</button></nav></div></header>{logoutError&&<p role="alert" className="clinic-error">{logoutError}</p>}<div className="view-arrival" key={view}>{view==='home'?<Home enter={enter}/>:<Auth destination={destination} back={()=>{setView('home');window.scrollTo(0,0);}} onSuccess={()=>setView('home')}/>}</div><footer className="clinic-footer"><div className="clinic-width footer-columns"><div><strong className="footer-logo"><HeartPulse size={27}/> Salud Acapulco</strong><p>Centro de Salud Acapulco<br/>Callao, Perú</p></div><div><strong>Servicios en línea</strong><button onClick={()=>enter('booking')}>Reserva de citas</button><button onClick={()=>enter('directory')}>Directorio médico</button><button onClick={()=>enter('appointments')}>Portal del paciente</button></div><div><strong>Información del sistema</strong><p>Proyecto académico de gestión de citas.</p><span><ShieldCheck size={16}/> {status}</span><a href="https://www.pexels.com/" target="_blank" rel="noreferrer">Fotografías referenciales: Pexels</a></div></div><div className="clinic-width footer-legal">© {new Date().getFullYear()} Salud Acapulco · Proyecto académico</div></footer>{showTop&&<button className="back-to-top" aria-label="Volver arriba" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}><ArrowUp size={21}/></button>}</div>;
 }
