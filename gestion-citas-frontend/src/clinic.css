@@ -482,3 +482,33 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 .directory-card-actions .clinic-primary{font-size:12px;padding:8px 10px}
 .profile-edit-row{display:flex;justify-content:flex-end;margin:12px 0}
 @media(max-width:600px){.directory-toolbar{flex-wrap:wrap}.directory-card-actions .clinic-primary{min-height:40px}}
+
+/* Área de trabajo del personal */
+.staff-welcome{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:25px;align-items:center;background:#075662;color:white;border-radius:10px;padding:29px 32px}
+.staff-welcome .eyebrow{color:#bce3e5}
+.staff-welcome h2{font-size:clamp(25px,3vw,36px);line-height:1.2;letter-spacing:-.8px;margin:10px 0}
+.staff-welcome p:not(.eyebrow){font-size:14px;line-height:1.6;color:#d8eef0;margin-bottom:19px}
+.staff-welcome .clinic-primary{background:white;border-color:white;color:#075662}
+.staff-secondary{background:transparent;border:1px solid #ffffff70;color:white;font-weight:600}
+.staff-welcome-date{border-left:1px solid #ffffff40;display:grid;gap:8px;padding-left:25px;color:#d8eef0;font-size:13px}
+.staff-welcome-date strong{color:white;font-size:20px}
+.staff-daybar{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:27px 0 14px}
+.staff-daybar h2{font-size:20px;margin:0 0 5px}
+.staff-daybar p{font-size:13px;color:#607883;margin:0}
+.staff-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.staff-metrics article{display:grid;gap:7px;padding:18px;background:white;border:1px solid #dce7eb;border-radius:9px;min-width:0}
+.staff-metrics article>svg{color:#087a83}
+.staff-metrics span{font-size:13px;color:#526c78}
+.staff-metrics strong{font-size:32px;color:#143e4c;line-height:1.2;font-variant-numeric:tabular-nums}
+.staff-lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:18px;align-items:start}
+.staff-lower>.clinic-panel{min-width:0}
+.staff-picker{display:grid;gap:10px;min-width:0}
+.staff-picker .page-nav{justify-content:space-between;margin-top:0}
+.admission-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:20px;align-items:start}
+.admission-layout .clinic-panel{margin:0}
+.admission-confirm,.selected-patient{display:flex;align-items:center;gap:12px;background:#e5f3f0;border:1px solid #d0e7e3;border-radius:7px;padding:16px;margin:0 0 17px;color:#075662}
+.admission-confirm h3{margin:0 0 4px}.admission-confirm p{margin:0}
+.selected-patient{margin:0;flex-wrap:wrap}.selected-patient small{display:block;color:#526c78}.selected-patient button{margin-left:auto}
+.admission-layout aside>.plain-button{margin-top:15px}
+@media(max-width:1100px){.staff-lower,.admission-layout{grid-template-columns:1fr}.staff-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.staff-welcome{grid-template-columns:1fr;padding:20px;gap:18px}.staff-welcome-date{border-left:0;border-top:1px solid #ffffff40;padding:14px 0 0;grid-template-columns:auto 1fr;align-items:center}.staff-welcome-date strong{grid-column:2;font-size:16px}.staff-daybar{align-items:start;flex-direction:column}.staff-metrics{gap:9px}.staff-metrics article{padding:13px}.staff-metrics strong{font-size:26px}.staff-metrics span{font-size:12px}}
