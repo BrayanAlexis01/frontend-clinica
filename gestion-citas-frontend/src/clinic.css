@@ -617,3 +617,40 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 @media(max-width:950px){.staff-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-hero{grid-template-columns:1fr 140px;gap:15px}.hero-mark-ring{width:95px;height:95px}.hero-mark-ring svg{width:50px}.admin-hero-mark span{font-size:8px;letter-spacing:.7px}}
 @media(max-width:650px){.admin-hero{grid-template-columns:1fr;padding:22px;min-height:0}.admin-hero-mark{display:none}.doctor-hero{padding:18px;align-items:flex-start;flex-direction:column}.doctor-avatar{width:50px;height:50px;border-radius:11px}.doctor-avatar svg{width:28px}.doctor-hero-profile{gap:12px}.doctor-hero h2{font-size:22px}.staff-datebar{align-items:flex-start;flex-direction:column;margin-top:17px;gap:10px}.staff-date-controls{width:100%}.staff-date-controls input{flex:1;min-width:0;max-width:none}.staff-stat-grid{gap:9px}.staff-stat{padding:12px;gap:9px}.stat-icon{width:31px;height:31px;border-radius:7px}.stat-icon svg{width:17px}.stat-top{gap:7px}.stat-label{font-size:11px}.staff-work-card{padding:15px}.doctor-side{grid-template-columns:1fr}.staff-visit{grid-template-columns:47px 8px minmax(0,1fr) 28px;gap:7px}.staff-visit>.state-tag{grid-column:3;grid-row:2;justify-self:start;font-size:10px}.staff-visit>.visit-open{grid-column:4;grid-row:1/3}.visit-line{grid-row:1/3}.visit-time{grid-row:1/3}.visit-person{grid-column:3}.visit-time b{font-size:14px}.staff-visit{min-height:79px}.staff-section-header h2{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.staff-stat{transition:none}}
+
+/* Módulos de gestión: densidad de trabajo, filtros y jerarquía */
+.admin-workspace .portal-body,.doctor-workspace .portal-body{max-width:1450px;padding-top:24px}
+.admin-workspace .portal-heading,.doctor-workspace .portal-heading{margin-bottom:18px}
+.admin-workspace .portal-heading .eyebrow,.doctor-workspace .portal-heading .eyebrow{font-size:10px;letter-spacing:1.5px}
+.admin-workspace .clinic-panel,.doctor-workspace .clinic-panel{padding:23px;margin-bottom:16px}
+.staff-filter-grid{display:grid;grid-template-columns:minmax(200px,1.35fr) repeat(2,minmax(130px,1fr));gap:12px;align-items:end;background:#f5f8fa;border:1px solid #e2e9ee;border-radius:8px;padding:14px}
+.staff-filter-grid .clinic-field{margin:0}
+.staff-filter-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 15px;flex-wrap:wrap;font-size:12px;color:#607883}
+.staff-filter-actions .plain-button{font-size:12px}
+.staff-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#f5f8fa;padding:12px;border:1px solid #e2e9ee;border-radius:8px;margin-bottom:15px}
+.staff-results{font-size:12px;color:#526c78;font-weight:600;margin:12px 0 10px}
+.agenda-filter-card .staff-picker{grid-template-columns:1fr 1.5fr;align-items:end}
+.agenda-filter-card .staff-picker .page-nav,.agenda-filter-card .staff-picker .muted{grid-column:1/-1}
+.staff-person{display:flex;align-items:center;gap:9px;min-width:150px}
+.staff-person b{font-weight:600;font-size:13px;color:#213b50;overflow-wrap:anywhere}
+.staff-person small{display:block;color:#607883;font-size:11px;margin-top:3px}
+.staff-person-icon{flex:none;display:grid;place-items:center;width:33px;height:33px;border-radius:8px;background:#e9f3f4;color:#087a83}
+.staff-status{display:inline-flex;align-items:center;gap:5px;border-radius:5px;font-size:11px;font-weight:600;padding:5px 8px;white-space:nowrap}
+.staff-status.positive{background:#e2f3e8;color:#28633c}
+.staff-status.positive:before{content:"";width:6px;height:6px;border-radius:50%;background:#388c51}
+.staff-status.neutral{background:#edf2f5;color:#496573}
+.staff-row-action{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #d8e5ea;border-radius:6px;background:white;color:#075662;font-size:12px;font-weight:600;white-space:nowrap}
+.staff-row-action.accent{background:#e7f4f3;border-color:#d3e9e8}
+.staff-row-action:hover{background:#dceeed}
+.admin-workspace .clinic-table tbody tr:hover,.doctor-workspace .clinic-table tbody tr:hover{background:#f6fafb}
+.admin-workspace .clinic-table th,.doctor-workspace .clinic-table th{padding:12px;font-weight:650}
+.admin-workspace .clinic-table td,.doctor-workspace .clinic-table td{vertical-align:middle}
+.grouped-fields .form-section-heading{grid-column:1/-1;font-size:13px;color:#075662;border-bottom:1px solid #dce5eb;padding:10px 0 8px;margin:5px 0 0;letter-spacing:.2px}
+.grouped-fields .form-section-heading:first-child{padding-top:0}
+.admin-workspace .clinic-form>button.clinic-primary,.doctor-workspace .clinic-form>button.clinic-primary{width:auto;min-width:170px;justify-self:start}
+.admin-workspace .portal-empty.compact,.doctor-workspace .portal-empty.compact{min-height:130px;padding:18px 10px}
+.admin-workspace .portal-empty.compact .empty-symbol,.doctor-workspace .portal-empty.compact .empty-symbol{width:48px;height:48px}
+#staff-appointment-detail,#patient-record-detail,#doctor-record-detail{scroll-margin-top:85px}
+.admin-workspace .reservation-summary,.doctor-workspace .reservation-summary{border-top:3px solid #087a83}
+@media(max-width:1000px){.staff-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-filter-grid>.clinic-field:first-child{grid-column:1/-1}}
+@media(max-width:650px){.admin-workspace .portal-body,.doctor-workspace .portal-body{padding:17px 12px}.admin-workspace .clinic-panel,.doctor-workspace .clinic-panel{padding:15px}.staff-filter-grid,.staff-advanced-grid,.agenda-filter-card .staff-picker{grid-template-columns:1fr;padding:10px}.staff-filter-grid>.clinic-field:first-child{grid-column:auto}.staff-filter-actions{align-items:flex-start}.admin-workspace .clinic-form>button.clinic-primary,.doctor-workspace .clinic-form>button.clinic-primary{width:100%}.staff-person b{font-size:12px}}
