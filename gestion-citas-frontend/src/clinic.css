@@ -107,3 +107,75 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 @media(max-width:1100px){.clinic-header nav{gap:12px}.clinic-header nav button:not(.clinic-primary){font-size:12px}.clinic-brand{font-size:20px}.clinic-header nav .clinic-primary{padding:10px 11px}.patient-section{gap:38px}}
 @media(max-width:800px){.clinic-width{width:calc(100% - 32px)}.clinic-top .clinic-width{padding:6px 0}.clinic-header .clinic-width{min-height:65px}.clinic-header nav .header-signin{border-left:0!important;padding-left:0!important}.clinic-header nav button:not(.clinic-primary){font-size:14px}.clinic-hero{min-height:0;display:flex;flex-direction:column}.hero-photo{position:relative;top:auto;right:auto;bottom:auto;width:100%;height:235px;order:2;z-index:0}.hero-photo img{object-position:50% 42%}.clinic-hero:before{display:none}.hero-content{min-height:0;padding:27px 0 25px;order:1}.hero-editorial{width:100%;max-width:100%}.hero-editorial h1{font-size:35px;letter-spacing:-1px;margin:10px 0}.hero-editorial>p:not(.eyebrow){font-size:15px;margin-bottom:17px}.slide-controls{order:3;padding:13px 0 18px}.access-strip{margin:16px auto 0;grid-template-columns:1fr;box-shadow:none}.access-strip button{min-height:76px;padding:15px;border-right:0;border-bottom:1px solid var(--line)}.access-strip button:last-child{border-bottom:0}.patient-section{grid-template-columns:1fr;gap:24px;padding:42px 0}.patient-photo{min-height:0}.patient-photo img{height:255px}.faq-layout{grid-template-columns:1fr;gap:18px}.public-faq{padding:35px 0}.clinic-footer .footer-columns{grid-template-columns:1fr;gap:25px}.auth-shell{grid-template-columns:1fr;padding:20px 0}.auth-shell aside{padding:24px}.auth-shell aside h1{font-size:30px}.auth-shell aside .auth-kicker{margin-top:16px}.auth-shell section{padding:24px}.portal-shell{display:block}.portal-body{padding:18px 14px}.clinic-panel{padding:15px}.portal-nav.open{box-shadow:0 0 0 100vmax #183e4c70}.portal-top .mobile-toggle{position:relative;z-index:12}.portal-nav.open~.portal-main .portal-top .mobile-toggle{position:fixed;top:12px;left:min(282px,83vw);background:white}}
 @media(max-width:375px){.clinic-top .clinic-width{font-size:10px}.hero-editorial h1{font-size:30px}.hero-photo{height:200px}.portal-nav.open~.portal-main .portal-top .mobile-toggle{left:auto;right:7px}}
+
+/* Carrusel estable y navegación */
+.clinic-header{position:sticky;top:0;z-index:8;box-shadow:0 2px 12px #153e4c0b}
+.clinic-header nav button:not(.clinic-primary){position:relative;transition:color .18s ease}
+.clinic-header nav button:not(.clinic-primary):hover{color:#087a83}
+.clinic-header nav button:not(.clinic-primary):not(.header-signin):after{content:"";position:absolute;bottom:3px;left:0;right:0;height:2px;background:#087a83;transform:scaleX(0);transition:transform .22s ease;transform-origin:left}
+.clinic-header nav button:not(.clinic-primary):hover:after{transform:scaleX(1)}
+.clinic-primary{transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
+.clinic-primary:hover:not(:disabled){box-shadow:0 5px 14px #07566226;transform:translateY(-2px)}
+.clinic-primary:active:not(:disabled){transform:translateY(0)}
+.clinic-hero{height:490px;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 75px;position:relative}
+.hero-photo{height:100%;width:63%;overflow:hidden}
+.hero-photo img{position:absolute;inset:0;opacity:0;transform:scale(1.018);transition:opacity .75s ease,transform 6.8s ease;object-fit:cover;object-position:center 43%;pointer-events:none}
+.hero-photo img.is-current{opacity:1;transform:scale(1.045)}
+.hero-content{height:100%;min-height:0;padding:32px 0 16px;align-items:center;display:flex;min-width:0}
+.hero-editorial{width:48%;max-width:530px;animation:hero-enter .55s cubic-bezier(.2,.65,.35,1) both}
+.hero-editorial h1{font-size:clamp(36px,3.6vw,52px);line-height:1.12;letter-spacing:-1.3px;margin:15px 0}
+.hero-editorial>p:not(.eyebrow){margin-bottom:22px;font-size:17px}
+@keyframes hero-enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.slide-controls{height:75px;padding:0 0 22px;align-items:center;z-index:2}
+.slide-controls>div.slide-dots{display:flex;align-items:center;gap:0}
+.slide-controls>div.slide-dots button{width:31px;height:32px;background:transparent;border:0;padding:11px 3px;border-radius:6px}
+.slide-controls>div.slide-dots button span{height:5px;width:100%;background:#a5c3c8;border-radius:4px;transition:background .2s}
+.slide-controls>div.slide-dots button.current span{background:#087a83}
+.slide-controls>button{width:35px;height:35px;display:grid;place-items:center;transition:background .2s}
+.slide-controls>button:hover{background:white}
+.access-strip{margin:-21px auto 0;box-shadow:0 8px 25px #244d6012}
+.access-strip button{transition:background .2s ease}
+.access-strip button>svg:last-child{transition:transform .2s}
+.access-strip button:hover>svg:last-child{transform:translateX(4px)}
+.finder-section{padding:38px 0 32px;border-bottom:1px solid #e1eaed;display:grid;grid-template-columns:1fr 1.15fr;align-items:center;column-gap:35px;row-gap:9px}
+.finder-heading{display:flex;align-items:center;gap:15px}
+.finder-icon{display:grid;place-items:center;width:53px;height:53px;flex:none;background:#e3f1f2;color:#087a83;border-radius:50%}
+.finder-heading h2{font-size:25px;letter-spacing:-.5px;line-height:1.25;color:#183f4e;margin:5px 0}
+.finder-heading p:not(.eyebrow){font-size:14px;color:#526c78;margin:0}
+.finder-form{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.finder-input{display:flex;align-items:center;gap:9px;border:1px solid #c8d9df;border-radius:6px;padding:0 12px;min-height:48px;flex:1;min-width:170px;background:#fff;color:#087a83}
+.finder-input input{border:0;background:none;min-width:0;width:100%;padding:10px 0;color:#203a48;font-size:14px}
+.finder-input:focus-within{border-color:#087a83;box-shadow:0 0 0 2px #087a831c}
+.finder-input input:focus{outline:0}
+.finder-form>.plain-button{font-size:13px;flex-basis:100%;justify-content:flex-start;padding:2px 0}
+.finder-section>small{grid-column:2;color:#526c78;font-size:12px}
+.patient-section{padding:58px 0}
+.patient-photo img{transition:transform .7s ease}
+.patient-photo:hover img{transform:scale(1.035)}
+.appointment-band{display:flex;align-items:center;justify-content:space-between;gap:25px;background:#075662;color:white;border-radius:10px;padding:28px 30px;margin-bottom:52px}
+.appointment-band>div{display:flex;align-items:center;gap:15px}
+.band-icon{display:grid;place-items:center;flex:none;width:50px;height:50px;border:1px solid #ffffff55;border-radius:50%}
+.appointment-band h2{font-size:23px;margin:0 0 4px;letter-spacing:-.4px}
+.appointment-band p{font-size:14px;color:#d5ebef;margin:0;max-width:580px}
+.appointment-band>button{white-space:nowrap;background:white;color:#075662;font-weight:700;border-radius:6px;padding:12px 17px}
+.appointment-band>button:hover{background:#e3f3f3}
+.public-faq{scroll-margin-top:95px}
+.faq-items summary:hover{color:#087a83}
+.faq-items details[open] p{animation:hero-enter .24s ease both}
+.faq-items summary span{transition:transform .2s}
+.section-arrived{animation:section-arrival .55s ease-out both}
+@keyframes section-arrival{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.back-to-top{position:fixed;bottom:22px;right:22px;width:43px;height:43px;border-radius:50%;z-index:7;background:#075662;color:white;border:1px solid #fff;box-shadow:0 4px 15px #143e4c33;animation:hero-enter .25s ease both}
+.medical-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+.medical-profile{border:1px solid #dce5e9;border-radius:8px;padding:18px;display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:13px;transition:border-color .2s,box-shadow .2s}
+.medical-profile:hover{border-color:#9bc9cd;box-shadow:0 4px 12px #143e4c0d}
+.medical-profile-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#e3f1f2;color:#087a83}
+.medical-profile h3{margin:0 0 4px;font-size:16px;overflow-wrap:anywhere}
+.medical-profile p{font-size:13px;color:#526c78;margin:0}
+.medical-profile small{font-size:12px;color:#526c78}
+.medical-profile>.plain-button{grid-column:2;justify-content:flex-start;padding:0}
+.portal-nav nav button,.clinic-table tbody tr{transition:background .18s ease}
+@media(max-width:1100px){.clinic-hero{height:470px}.hero-editorial{width:49%}.hero-editorial h1{font-size:clamp(35px,4vw,47px)}.finder-section{column-gap:20px}}
+@media(max-width:800px){.clinic-hero{height:auto;min-height:0;display:grid;grid-template-rows:auto 220px 64px}.hero-content{grid-row:1;order:0;height:320px;min-height:0;padding:22px 0;align-items:center}.hero-editorial{width:100%;max-width:580px}.hero-editorial h1{font-size:clamp(29px,5vw,39px);letter-spacing:-.7px;line-height:1.13;margin:12px 0}.hero-editorial>p:not(.eyebrow){font-size:15px;line-height:1.55;margin-bottom:16px}.hero-photo{grid-row:2;order:0;position:relative;height:220px;width:100%;z-index:0}.hero-photo img{object-position:center 42%}.slide-controls{grid-row:3;height:64px;order:0;padding:0;align-items:center}.access-strip{margin:16px auto 0;box-shadow:none}.finder-section{grid-template-columns:1fr;padding:25px 0;row-gap:13px}.finder-section>small{grid-column:1}.finder-heading h2{font-size:23px}.finder-form{gap:8px}.finder-form>.clinic-primary{padding:12px;font-size:13px}.finder-input{min-width:140px}.patient-section{padding:34px 0}.appointment-band{flex-direction:column;align-items:flex-start;padding:20px;margin-bottom:35px;gap:15px}.appointment-band>div{align-items:flex-start}.appointment-band>button{width:100%}.appointment-band h2{font-size:21px}.back-to-top{bottom:15px;right:15px}.medical-directory{grid-template-columns:1fr}}
+@media(max-width:375px){.clinic-hero{grid-template-rows:auto 190px 64px}.hero-content{height:310px}.hero-photo{height:190px}.finder-form>.clinic-primary{flex:1}.finder-input{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.hero-editorial,.section-arrived,.faq-items details[open] p,.back-to-top{animation:none!important}.hero-photo img,.clinic-primary,.slide-controls button,.access-strip button,.patient-photo img{transition:none!important;transform:none!important}}
