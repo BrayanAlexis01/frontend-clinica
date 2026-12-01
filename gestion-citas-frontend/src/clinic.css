@@ -402,3 +402,33 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 .notice-actions{display:flex;gap:17px;flex-wrap:wrap;margin-top:7px}
 .notice-actions button{font-size:12px}
 @media(max-width:600px){.notice-item{grid-template-columns:34px minmax(0,1fr);padding:13px;gap:10px}.notice-symbol{width:34px;height:34px}.notice-symbol svg{width:18px}.notice-meta time{margin-left:0;flex-basis:100%}}
+
+/* Navegación móvil superpuesta */
+.clinic-mobile-drawer{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;max-width:none;max-height:none;width:min(350px,calc(100vw - 38px));height:100vh;height:100dvh;color:#203a48;background:#fff;overflow:hidden;box-shadow:-10px 0 35px #143e4c29}
+.clinic-mobile-drawer.drawer-left{inset:0 auto 0 0;box-shadow:10px 0 35px #143e4c29}
+.clinic-mobile-drawer[open]{animation:drawer-enter-right .25s cubic-bezier(.22,.61,.36,1) both}
+.clinic-mobile-drawer.drawer-left[open]{animation:drawer-enter-left .25s cubic-bezier(.22,.61,.36,1) both}
+.clinic-mobile-drawer::backdrop{background:rgba(16,40,49,.52);animation:drawer-shade .2s ease-out both}
+@keyframes drawer-enter-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes drawer-enter-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes drawer-shade{from{opacity:0}to{opacity:1}}
+.drawer-inner{height:100%;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px 17px max(20px,env(safe-area-inset-bottom))}
+.drawer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 2px 22px;border-bottom:1px solid #dce7eb;margin-bottom:14px;flex:none}
+.drawer-heading h2{font-size:22px;letter-spacing:-.5px;margin:5px 0 0;color:#143e4c}
+.drawer-kicker{font-size:10px;letter-spacing:1.3px;font-weight:700;color:#087a83}
+.drawer-close{display:grid;place-items:center;width:42px;height:42px;flex:none;padding:0;background:#f0f6f7;border-color:#dce7eb;border-radius:8px;color:#204a58}
+.drawer-public-links,.drawer-portal-links nav{display:flex;flex-direction:column;gap:6px}
+.drawer-public-links button,.drawer-portal-links nav button{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:48px;width:100%;padding:12px 14px;border:0;background:white;border-radius:7px;font-size:14px;font-weight:600;color:#365866}
+.drawer-public-links button[aria-current=page],.drawer-portal-links nav button.active{background:#e1f1f2;color:#075662;box-shadow:inset 3px 0 #087a83}
+.drawer-public-links button.clinic-primary{background:#087a83;color:white;margin-top:9px;justify-content:center}
+.drawer-public-links button.header-signin{border:1px solid #c9dfe2;color:#087a83;margin-top:4px;justify-content:center}
+.drawer-footer-note{font-size:12px;color:#607883;border-top:1px solid #e2ecef;margin-top:auto;padding:19px 3px 0}
+.drawer-portal-links{display:flex;flex-direction:column;flex:1;min-height:0}
+.drawer-portal-links .portal-role{display:none}
+.drawer-portal-links nav button b{margin-left:auto;background:#e1f1f2;color:#075662;border-radius:12px;padding:2px 7px;font-size:11px}
+.drawer-portal-links .portal-account{margin-top:auto;padding:20px 3px 0;border-top:1px solid #dce7eb}
+.drawer-portal-links .portal-account small{display:block;color:#607883;overflow-wrap:anywhere}
+.drawer-portal-links .portal-account button{color:#365866;background:transparent;border:0;padding:12px 0;min-height:44px}
+@media(max-width:800px){.clinic-header .public-desktop-nav{display:none!important}.clinic-header .clinic-width{flex-wrap:nowrap;min-height:68px}.clinic-header .mobile-toggle,.portal-top .mobile-toggle{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:8px;background:#f5f9f9;border-color:#dce7eb;padding:0;position:relative;z-index:auto}.portal-nav{display:none!important}.portal-top{gap:10px}.drawer-inner{padding-top:max(20px,env(safe-area-inset-top))}}
+@media(max-width:360px){.clinic-header .clinic-width{gap:8px}.clinic-brand{font-size:18px}.clinic-brand small{font-size:10px}.brand-emblem{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.clinic-mobile-drawer[open],.clinic-mobile-drawer::backdrop{animation:none!important}}
