@@ -259,3 +259,49 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 @media(max-width:700px){.auth-page{padding:18px 0 35px}.auth-shell.auth-v3{grid-template-columns:1fr;border-radius:10px;min-height:0}.auth-v3 .auth-story{min-height:245px}.auth-story-content{padding:21px;gap:26px}.auth-brand{font-size:16px}.auth-brand>svg{width:36px;height:36px}.auth-v3 .auth-story h1{font-size:27px;letter-spacing:-.6px;margin-bottom:8px}.auth-story-copy>p:not(.auth-kicker){font-size:13px;margin-bottom:0}.auth-story-copy ul{display:none}.auth-photo-credit{font-size:9px}.auth-v3 .auth-form-panel{padding:23px 18px}.auth-intro h2{font-size:25px}.auth-switch{margin-bottom:20px}.auth-context{margin-bottom:16px}.auth-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auth-field{font-size:12px}}
 @media(max-width:380px){.auth-form .form-grid{grid-template-columns:1fr}.auth-v3 .auth-form-panel{padding:19px 14px}.auth-switch button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.view-arrival,.auth-photo img,.auth-story-copy,.auth-mode-body,.portal-view-arrival{animation:none!important;transition:none!important;transform:none!important}.auth-switch-indicator,.auth-field input,.auth-input-icon{transition:none!important}}
+
+/* Navegación pública por servicio */
+.clinic-header nav button[aria-current=page]:not(.clinic-primary){color:#087a83;font-weight:700}
+.clinic-header nav button[aria-current=page]:not(.clinic-primary):not(.header-signin):after{transform:scaleX(1)}
+.service-page{background:#f7fafb;min-height:65vh;padding-bottom:50px}
+.service-heading{background:#e6f1f3;overflow:hidden;border-bottom:1px solid #dce9eb}
+.service-heading-grid{display:grid;grid-template-columns:1.12fr .88fr;min-height:300px;align-items:center;gap:44px}
+.service-heading-grid>div{padding:28px 0 35px}
+.service-back{display:flex;gap:7px;padding:0;margin:0 0 23px;background:transparent;border:0;color:#42636e;font-size:13px}
+.service-heading h1{font-size:clamp(32px,3.5vw,49px);line-height:1.12;letter-spacing:-1.1px;color:#143e4c;margin:9px 0 13px}
+.service-heading p:not(.eyebrow){font-size:16px;line-height:1.65;color:#42636e;max-width:530px;margin-bottom:20px}
+.service-heading img{display:block;width:100%;height:300px;object-fit:cover;border-radius:0 0 0 28px;object-position:center 40%}
+.directory-content{display:grid;grid-template-columns:1.8fr 1fr;gap:22px;align-items:start;margin-top:35px}
+.directory-search-panel,.directory-help,.booking-bottom>section,.booking-bottom>aside{border:1px solid #dce7eb;background:#fff;border-radius:9px;padding:27px}
+.directory-search-panel h2,.directory-help h2,.service-footnote h2,.reservation-guide h2,.booking-bottom h2{color:#143e4c;letter-spacing:-.4px;font-size:24px;margin:0 0 10px}
+.directory-search-panel>p,.directory-help>p,.booking-bottom p{font-size:14px;color:#526c78;line-height:1.65}
+.directory-search-form{display:flex;align-items:center;gap:9px;margin:24px 0 17px}
+.directory-search-form .clinic-primary{white-space:nowrap}
+.directory-access-note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#edf5f6;border-radius:5px;color:#365b6b;font-size:13px;line-height:1.55;margin-bottom:12px}
+.directory-access-note svg{flex:none;color:#087a83;margin-top:1px}
+.directory-access-note p{margin:0}
+.directory-help{background:#075662;color:white;border-color:#075662}
+.directory-help>svg{margin-bottom:12px;color:#bde5e6}
+.directory-help h2{color:white}
+.directory-help p{color:#d9eef0}
+.directory-help .clinic-primary{background:white;color:#075662;border-color:white}
+.directory-help .clinic-primary:hover{background:#e1f2f4}
+.service-footnote{margin-top:38px}
+.service-info-grid,.reservation-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #dce7eb;margin-top:17px}
+.service-info-grid article,.reservation-steps article{padding:24px 20px;border-right:1px solid #dce7eb}
+.service-info-grid article:last-child,.reservation-steps article:last-child{border-right:0}
+.service-info-grid article>svg,.reservation-step-top svg{color:#087a83}
+.service-info-grid h3,.reservation-steps h3{font-size:17px;margin:12px 0 6px;color:#264653}
+.service-info-grid p,.reservation-steps p{font-size:13px;color:#526c78;line-height:1.6;margin:0}
+.reservation-guide{padding:35px 0 25px}
+.reservation-guide h2{margin:7px 0}
+.reservation-steps{grid-template-columns:repeat(4,1fr)}
+.reservation-step-top{display:flex;align-items:center;justify-content:space-between}
+.reservation-step-top span{font-size:24px;color:#b3cbd0;font-weight:600}
+.booking-bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.booking-bottom ul{padding:0;list-style:none;margin:16px 0 0;display:grid;gap:13px}
+.booking-bottom li{display:flex;gap:9px;align-items:flex-start;color:#42636e;font-size:14px}
+.booking-bottom li svg{color:#087a83;flex:none;margin-top:2px}
+.booking-bottom>aside{background:#edf5f6}
+@media(max-width:800px){.service-heading-grid{grid-template-columns:1fr;gap:0;min-height:0}.service-heading-grid>div{padding:22px 0}.service-heading img{height:190px;border-radius:8px 8px 0 0}.service-heading h1{font-size:34px}.directory-content,.booking-bottom{grid-template-columns:1fr;gap:15px}.directory-search-panel,.directory-help,.booking-bottom>section,.booking-bottom>aside{padding:19px}.directory-search-form{flex-wrap:wrap}.directory-search-form .finder-input,.directory-search-form .clinic-primary{width:100%;flex-basis:100%}.reservation-steps,.service-info-grid{grid-template-columns:repeat(2,1fr)}.reservation-steps article,.service-info-grid article{padding:15px 12px;border-bottom:1px solid #dce7eb}.reservation-steps article:nth-child(2n),.service-info-grid article:nth-child(2n){border-right:0}.service-page{padding-bottom:30px}}
+@media(max-width:400px){.service-info-grid,.reservation-steps{grid-template-columns:1fr}.service-info-grid article,.reservation-steps article{border-right:0}}
