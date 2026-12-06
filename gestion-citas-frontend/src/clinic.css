@@ -680,3 +680,19 @@ body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--paper);c
 .clinic-field input[aria-invalid=true],.clinic-field select[aria-invalid=true]{border-color:#b95750;box-shadow:0 0 0 2px #b9575016}
 @media(max-width:650px){.calendar-workspace{padding:13px}.calendar-toolbar h2{font-size:18px}.calendar-day-layout,.analytics-grid{grid-template-columns:1fr}.calendar-actions input{max-width:132px}.record-dialog-header{padding:14px 16px}.record-dialog-body{padding:10px}.record-dialog-body .form-grid{grid-template-columns:1fr}.analytics-bar-chart{gap:3px}.analytics-grid>div:last-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.record-dialog[open]{animation:none}}
+
+.medical-purpose{margin:0 0 21px;padding:0 0 18px;border-bottom:1px solid #dce7eb}
+.medical-purpose-label{font-size:13px;font-weight:650;color:#213b50;margin:0 0 10px}
+.medical-purpose-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.medical-purpose-options>button{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 11px;min-height:84px;background:#fff;border:1px solid #dce5eb;border-radius:9px;color:#213b50;min-width:0}
+.medical-purpose-options>button[aria-pressed=true]{background:#eaf6f5;border-color:#087a83;box-shadow:0 0 0 1px #087a8320}
+.medical-purpose-options>button>span:nth-child(2){flex:1;min-width:0}
+.medical-purpose-icon{flex:none;width:37px;height:37px;border-radius:8px;display:grid;place-items:center;background:#e5f1f2;color:#087a83}
+.medical-purpose-options b,.medical-purpose-options small{display:block;line-height:1.45}
+.medical-purpose-options b{font-size:13px}.medical-purpose-options small{font-size:11px;color:#526c78;margin-top:4px}
+.medical-purpose-options>button>svg{flex:none;color:#087a83}
+.medical-purpose-note{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.5;color:#526c78;margin:11px 0 0}
+.medical-purpose-note svg{flex:none;color:#087a83}
+.medical-type{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #dce7eb;border-radius:7px;background:#f5f8fa;font-size:13px;color:#345665}
+.medical-type b{color:#075662}
+@media(max-width:680px){.medical-purpose-options{grid-template-columns:1fr}.medical-purpose-options>button{min-height:68px}}
